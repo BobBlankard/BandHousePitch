@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="BandHouse - Discover local music shows near you. The next show is closer than you think.">
+    <title>BandHouse - Discover Local Music</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=DM+Serif+Display&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --color-bg: #0a0a0a;
+            --color-text: #f5f5f5;
+            --color-text-muted: rgba(255,255,255,0.6);
+            --color-accent: #68c1ff;
+            --color-border: rgba(255,255,255,0.08);
+            --font-serif: 'DM Serif Display', Georgia, serif;
+            --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            --ease: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background: var(--color-bg);
+            color: var(--color-text);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Hero: full-scale background */
+        .hero {
+            position: relative;
+            min-height: 100vh;
+            min-height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem 1.5rem;
+            overflow: hidden;
+        }
+
+        .hero-bg {
+            position: absolute;
+            inset: 0;
+            background: url('Bandhouse web bg.png') center center / cover no-repeat;
+            z-index: 0;
+        }
+
+        .hero-bg::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.4) 0%, rgba(0,0,0,0.7) 50%, rgba(0,0,0,0.95) 100%);
+            z-index: 1;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            max-width: 680px;
+        }
+
+        .hero-tagline {
+            font-family: var(--font-sans);
+            font-size: clamp(0.75rem, 2.5vw, 0.95rem);
+            font-weight: 500;
+            letter-spacing: 0.35em;
+            text-transform: uppercase;
+            color: var(--color-text-muted);
+            margin-bottom: 1.5rem;
+            opacity: 0;
+            animation: fadeUp 0.8s var(--ease) 0.2s forwards;
+        }
+
+        .hero-title {
+            font-family: var(--font-serif);
+            font-size: clamp(3rem, 12vw, 6rem);
+            font-weight: 400;
+            letter-spacing: -0.02em;
+            line-height: 0.95;
+            margin-bottom: 2.5rem;
+            opacity: 0;
+            animation: fadeUp 0.8s var(--ease) 0.4s forwards;
+        }
+
+        .hero-logo-link {
+            display: inline-block;
+            opacity: 0;
+            animation: fadeUp 0.8s var(--ease) 0.6s forwards;
+            transition: transform 0.4s var(--ease);
+        }
+
+        .hero-logo-link:hover {
+            transform: scale(1.08);
+        }
+
+        .hero-logo {
+            width: clamp(80px, 22vw, 140px);
+            height: auto;
+            display: block;
+            filter: drop-shadow(0 8px 24px rgba(0,0,0,0.5));
+        }
+
+        .scroll-hint {
+            position: absolute;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 2;
+            font-size: 0.7rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--color-text-muted);
+            opacity: 0.7;
+            animation: fadeIn 1s var(--ease) 1.2s both;
+        }
+
+        .scroll-hint::after {
+            content: '';
+            display: block;
+            width: 1px;
+            height: 24px;
+            background: currentColor;
+            margin: 0.5rem auto 0;
+            animation: scrollPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(24px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 0.7; }
+        }
+
+        @keyframes scrollPulse {
+            0%, 100% { opacity: 0.3; transform: scaleY(0.6); }
+            50% { opacity: 1; transform: scaleY(1); }
+        }
+
+        /* Pitch deck sections */
+        .pitch-deck {
+            background: var(--color-bg);
+        }
+
+        .section {
+            max-width: 720px;
+            margin: 0 auto;
+            padding: clamp(4rem, 12vw, 8rem) 1.5rem;
+            opacity: 0;
+            transform: translateY(40px);
+            transition: opacity 0.7s var(--ease), transform 0.7s var(--ease);
+        }
+
+        .section.section-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .section-label {
+            font-size: 0.7rem;
+            font-weight: 600;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            color: var(--color-accent);
+            margin-bottom: 1rem;
+        }
+
+        .section-title {
+            font-family: var(--font-serif);
+            font-size: clamp(2rem, 5vw, 3rem);
+            font-weight: 400;
+            margin-bottom: 1.5rem;
+            letter-spacing: -0.02em;
+        }
+
+        .section p {
+            font-size: 1.05rem;
+            color: var(--color-text-muted);
+            margin-bottom: 1rem;
+        }
+
+        .section p.lead {
+            font-size: 1.2rem;
+            color: var(--color-text);
+        }
+
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--color-border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            transition: border-color 0.3s var(--ease), transform 0.3s var(--ease);
+        }
+
+        .card:hover {
+            border-color: rgba(255,255,255,0.15);
+            transform: translateY(-2px);
+        }
+
+        .card h4 {
+            font-family: var(--font-serif);
+            font-size: 1.2rem;
+            font-weight: 400;
+            margin-bottom: 0.5rem;
+        }
+
+        .card p {
+            font-size: 0.9rem;
+            margin-bottom: 0;
+        }
+
+        .quote {
+            border-left: 3px solid var(--color-accent);
+            padding-left: 1.5rem;
+            margin: 2rem 0;
+            font-style: italic;
+            color: var(--color-text);
+        }
+
+        .stats {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .stat {
+            flex: 1;
+            min-width: 120px;
+        }
+
+        .stat-value {
+            font-family: var(--font-serif);
+            font-size: 2.5rem;
+            color: var(--color-accent);
+            line-height: 1;
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: var(--color-text-muted);
+            margin-top: 0.25rem;
+        }
+
+        .cta-section {
+            text-align: center;
+            padding-bottom: 4rem;
+        }
+
+        .cta-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 1rem 2rem;
+            background: #fff;
+            color: #000;
+            font-weight: 600;
+            text-decoration: none;
+            border-radius: 999px;
+            transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease);
+        }
+
+        .cta-link:hover {
+            transform: scale(1.03);
+            box-shadow: 0 12px 40px rgba(255,255,255,0.15);
+        }
+
+        .cta-link img {
+            width: 32px;
+            height: 32px;
+        }
+
+        /* Site footer */
+        .site-footer {
+            border-top: 1px solid var(--color-border);
+            padding: 2rem 1.5rem;
+        }
+
+        .site-footer-inner {
+            max-width: 720px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 1.5rem 2rem;
+        }
+
+        .site-footer a {
+            color: var(--color-text-muted);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.2s;
+        }
+
+        .site-footer a:hover {
+            color: var(--color-text);
+        }
+
+        .site-footer .copyright {
+            width: 100%;
+            text-align: center;
+            font-size: 0.8rem;
+            color: var(--color-text-muted);
+            margin-top: 0.5rem;
+        }
+
+        @media (max-width: 600px) {
+            .hero-tagline {
+                letter-spacing: 0.2em;
+            }
+            .section {
+                padding: 3rem 1.25rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Hero -->
+    <section class="hero">
+        <div class="hero-bg"></div>
+        <div class="hero-content">
+            <p class="hero-tagline">The next show is closer than you think</p>
+            <h1 class="hero-title">BandHouse</h1>
+            <a href="https://apps.apple.com/us/app/bandhouse-live/id6755076527" class="hero-logo-link" aria-label="Download BandHouse on the App Store">
+                <img src="BH app logo.png" alt="BandHouse app" class="hero-logo">
+            </a>
+        </div>
+        <span class="scroll-hint">Scroll</span>
+    </section>
+
+    <!-- Pitch deck -->
+    <main class="pitch-deck">
+        <section class="section">
+            <span class="section-label">The Problem</span>
+            <h2 class="section-title">People want to go to more local shows. They just can't find them.</h2>
+            <p class="lead">After 40+ interviews, we found a clear pattern: discovering local shows depends on word of mouth and scattered social media. If you're not "in the loop," you miss out.</p>
+            <p class="quote">"Almost exclusively word of mouth… unless I'm following a band already, I won't find out about new shows." — Sean M.</p>
+            <p>Details are often unreliable. Addresses change, dates get lost in stories, and by the time you figure it out, the show is over.</p>
+        </section>
+
+        <section class="section">
+            <span class="section-label">The Solution</span>
+            <h2 class="section-title">BandHouse centralizes the local music scene.</h2>
+            <p class="lead">A community-driven platform that gives every show and band equal visibility, regardless of size or following. No more hunting through 10 Instagram accounts.</p>
+            <p>For audiences: easier access to lesser-known events and reliable weekend planning. For bands and hosts: free reach to a broader, more engaged audience.</p>
+        </section>
+
+        <section class="section">
+            <span class="section-label">How We Got Here</span>
+            <h2 class="section-title">Born from real research</h2>
+            <p>BandHouse started in an entrepreneurship course, a proposal to connect bands and house venues through stronger communication. After 40 interviews with students, musicians, and hosts, we found the real pain point wasn't just organizing shows; it was <em>finding</em> them.</p>
+            <p class="quote">"It just gives it to you." — Kristy R.</p>
+            <p>We shifted focus from band-house matching to audience discovery. The result: a platform built on what people actually said they wanted.</p>
+        </section>
+
+        <section class="section">
+            <span class="section-label">Key Features</span>
+            <h2 class="section-title">Built for fans, bands & venues</h2>
+            <div class="card-grid">
+                <div class="card">
+                    <h4>Feed & Map</h4>
+                    <p>Curated local shows in real time. Interactive map with pins.</p>
+                </div>
+                <div class="card">
+                    <h4>RSVP & Reminders</h4>
+                    <p>Save shows, see who's going, get reminders.</p>
+                </div>
+                <div class="card">
+                    <h4>Flyers & Profiles</h4>
+                    <p>Post in minutes. Add ticket links, Instagram, Spotify.</p>
+                </div>
+                <div class="card">
+                    <h4>Community Safety</h4>
+                    <p>Reporting tools and transparency for a trusted experience.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <span class="section-label">Validation</span>
+            <h2 class="section-title">Real feedback, real traction</h2>
+            <div class="stats">
+                <div class="stat">
+                    <div class="stat-value">40+</div>
+                    <div class="stat-label">User interviews</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value">5.0</div>
+                    <div class="stat-label">App Store rating</div>
+                </div>
+            </div>
+            <p class="quote">"Having one place to find shows would make it so much easier to plan my weekend." — Charlie R.</p>
+            <p>Download today and discover what's happening near you.</p>
+        </section>
+
+        <section class="section cta-section">
+            <h2 class="section-title">Download BandHouse Live</h2>
+            <p style="margin-bottom: 2rem;">Discover your city's local scene. Free on the App Store.</p>
+            <a href="https://apps.apple.com/us/app/bandhouse-live/id6755076527" class="cta-link">
+                <img src="BH app logo.png" alt="">
+                Get the app
+            </a>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="site-footer-inner">
+            <a href="index.html">Home</a>
+            <a href="privacy-policy.html">Privacy Policy</a>
+            <a href="terms-of-service.html">Terms of Service</a>
+            <a href="support.html">Support</a>
+            <a href="mailto:BandHouseHelp@gmail.com">Contact</a>
+            <p class="copyright">© 2025 BandHouse. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        const sections = document.querySelectorAll('.section');
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('section-visible');
+                }
+            });
+        }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+
+        sections.forEach(section => observer.observe(section));
+    </script>
+</body>
+</html>
